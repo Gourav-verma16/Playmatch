@@ -197,25 +197,6 @@ sessions are HTTP-only cookies, inputs are validated on the server, and
 - There is no database migration tooling yet (Alembic); the schema is
   created from the models on first start.
 
-## Pushing to GitHub
-
-```powershell
-cd playmatch
-git init
-git add .
-git commit -m "Add PlayMatch — Flask sports matchmaking platform"
-git branch -M main
-git remote add origin https://github.com/<your-username>/<your-repo>.git
-git push -u origin main
-```
-
-Later updates:
-
-```powershell
-git add .
-git commit -m "Update PlayMatch"
-git push
-```
 
 ## Future improvements
 
