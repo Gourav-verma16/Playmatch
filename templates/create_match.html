@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}{{ 'Edit match' if match is defined and match else 'Create a match' }}{% endblock %}
+{% block content %}
+{{ page_header('Edit match' if match is defined and match else 'Create a match', 'Set the sport, venue, date and who can join.') }}
+<section class="panel form-panel">
+  <form method="post" action="{{ url_for('matches.edit_match_post', match_id=match.id) if match is defined and match else url_for('matches.create_match_post') }}">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <label>Title <input type="text" name="title" required maxlength="120" value="{{ match.title if match is defined and match else '' }}"></label>
+    <label>Sport
+      <select name="sport">
+        {% for sport in sports %}<option value="{{ sport }}" {% if match is defined and match and match.sport == sport %}selected{% endif %}>{{ sport }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>City <input type="text" name="city" required maxlength="80" value="{{ match.city if match is defined and match else '' }}"></label>
+    <label>Venue
+      <select name="venue_id">
+        <option value="">No venue / custom</option>
+        {% for venue in venues %}<option value="{{ venue.id }}" {% if match is defined and match and match.venue_id == venue.id %}selected{% endif %}>{{ venue.name }} — {{ venue.city }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Custom venue name <input type="text" name="venue_name" maxlength="120" value="{{ match.venue_name if match is defined and match else '' }}"></label>
+    <label>Date <input type="date" name="date" required value="{{ match.date if match is defined and match else '' }}"></label>
+    <label>Time <input type="time" name="time" required value="{{ match.time if match is defined and match else '' }}"></label>
+    <label>Max players <input type="number" name="max_players" min="2" max="50" value="{{ match.max_players if match is defined and match else 10 }}" required></label>
+    <label>Skill required
+      <select name="skill_required">
+        {% for level in skills %}<option value="{{ level }}" {% if match is defined and match and match.skill_required == level %}selected{% endif %}>{{ level }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Description <textarea name="description" maxlength="500">{{ match.description if match is defined and match else '' }}</textarea></label>
+    <button class="primary">{{ 'Save changes' if match is defined and match else 'Create match' }}</button>
+  </form>
+</section>
+{% endblock %}

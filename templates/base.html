@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ session['csrf_token'] }}">
+  <title>{% block title %}Dashboard{% endblock %} | PlayMatch</title>
+  <link rel="icon" href="{{ url_for('static', filename='images/logo.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('main.index') }}">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="" width="28" height="28">
+      PlayMatch
+    </a>
+    {% if current_user_obj %}
+    <nav aria-label="Main">
+      {% for endpoint, label in [
+        ('main.dashboard', 'Dashboard'), ('players.discover', 'Discover players'),
+        ('matches.matches_list', 'Matches'), ('teams.teams_list', 'Teams'),
+        ('chat.chat_index', 'Chat'), ('venues.venues_list', 'Venues'),
+        ('main.notifications', 'Notifications' + (' (' ~ unread_count ~ ')' if unread_count else '')),
+        ('main.settings', 'Settings')] %}
+      <a href="{{ url_for(endpoint) }}"
+         {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+      {% if current_user_obj.is_admin %}
+      <a href="{{ url_for('admin.admin_dashboard') }}"
+         {% if request.endpoint == 'admin.admin_dashboard' %}aria-current="page"{% endif %}>Admin</a>
+      {% endif %}
+    </nav>
+    <p class="user-chip">{{ current_user_obj.profile.name }} · {{ current_user_obj.email }}</p>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+      <button class="secondary full">Log out</button>
+    </form>
+    {% else %}
+    <nav aria-label="Main">
+      <a href="{{ url_for('auth.login') }}">Log in</a>
+      <a href="{{ url_for('auth.register') }}">Sign up</a>
+    </nav>
+    {% endif %}
+    <button type="button" class="secondary" id="theme-toggle">Light / dark theme</button>
+  </aside>
+  <main id="content">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+      <div class="flash" role="status">
+        {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+      </div>
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

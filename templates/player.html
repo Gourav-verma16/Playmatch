@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% block title %}{{ player.profile.name }}{% endblock %}
+{% block content %}
+{{ page_header(player.profile.name, player.profile.bio or "No bio yet.") }}
+<section class="panel">
+  <dl class="facts">
+    <div><dt>City</dt><dd>{{ player.profile.city }} — {{ player.profile.location }}</dd></div>
+    <div><dt>Age</dt><dd>{{ player.profile.age or "—" }}</dd></div>
+    <div><dt>Skill</dt><dd>{{ player.profile.skill_level }}</dd></div>
+    <div><dt>Preferred time</dt><dd>{{ player.profile.preferred_time }}</dd></div>
+    <div><dt>Sports</dt><dd>{{ player.profile.sports | map(attribute='name') | join(', ') }}</dd></div>
+    <div><dt>Compatibility with you</dt><dd>{{ score }}% — {{ reasons | join(', ') or 'No shared sports yet' }}</dd></div>
+    <div><dt>Average rating</dt><dd>{{ avg_rating ~ ' / 5' if avg_rating else 'No reviews yet' }}</dd></div>
+  </dl>
+  {% if connection and connection.status == 'accepted' %}
+  <p><a class="button primary" href="{{ url_for('chat.chat_user', user_id=player.id) }}">Message {{ player.profile.name }}</a></p>
+  {% elif connection and connection.status == 'pending' %}
+  <p class="muted">Connection request pending.</p>
+  {% else %}
+  <form method="post" action="{{ url_for('players.connect', user_id=player.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <button class="primary">Send connection request</button>
+  </form>
+  {% endif %}
+</section>
+<section class="panel">
+  <h2>Reviews</h2>
+  {% if reviews %}
+  <ul class="list">
+    {% for review in reviews %}
+    <li><strong>{{ review.rating }}/5</strong> — {{ review.comment }} <span class="muted">({{ review.reviewer.profile.name }})</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}{{ empty_state("No reviews yet.") }}{% endif %}
+  <form method="post" action="{{ url_for('players.add_review', user_id=player.id) }}" class="form-panel">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <label>Rating (1–5) <input type="number" name="rating" min="1" max="5" value="5" required></label>
+    <label>Review <textarea name="comment" maxlength="500" placeholder="How was playing with them?"></textarea></label>
+    <button class="primary">Add review</button>
+  </form>
+</section>
+<section class="panel">
+  <h2>Report this player</h2>
+  <form method="post" action="{{ url_for('players.report_player', user_id=player.id) }}" class="form-panel">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <label>Reason <textarea name="reason" maxlength="500" required placeholder="What happened?"></textarea></label>
+    <button>Send report</button>
+  </form>
+</section>
+{% endblock %}

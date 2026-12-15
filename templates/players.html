@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}Players{% endblock %}
+{% block content %}
+{{ page_header("Players", "Browse every player on PlayMatch.") }}
+<p><a class="button" href="{{ url_for('players.discover') }}">Open discovery with filters</a></p>
+{% endblock %}

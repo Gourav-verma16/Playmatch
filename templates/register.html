@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+{{ page_header("Create your account", "It takes a minute — add your sports and skill level in Settings afterwards.") }}
+<section class="panel form-panel">
+  <form method="post" action="{{ url_for('auth.register_post') }}">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <label>Full name <input type="text" name="name" required maxlength="80"></label>
+    <label>City <input type="text" name="city" required maxlength="80" placeholder="Mumbai"></label>
+    <label>Email <input type="email" name="email" required autocomplete="email"></label>
+    <label>Password <input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+    <button class="primary">Create account</button>
+  </form>
+  <p>Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a>.</p>
+  <p class="muted small">Google sign-in is not live yet — it needs a Google OAuth client ID in <code>.env</code> (see README).</p>
+</section>
+{% endblock %}

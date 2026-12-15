@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+{{ page_header("Settings", "Your profile is what other players see — keep it up to date.") }}
+<section class="panel form-panel">
+  <form method="post" action="{{ url_for('main.settings_save') }}">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <label>Full name <input type="text" name="name" required maxlength="80" value="{{ user.profile.name }}"></label>
+    <label>Age <input type="number" name="age" min="10" max="100" value="{{ user.profile.age or '' }}"></label>
+    <label>City <input type="text" name="city" required maxlength="80" value="{{ user.profile.city }}"></label>
+    <label>Location / area <input type="text" name="location" maxlength="120" value="{{ user.profile.location }}"></label>
+    <label>Skill level
+      <select name="skill_level">
+        {% for level in skills %}<option value="{{ level }}" {% if user.profile.skill_level == level %}selected{% endif %}>{{ level }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Preferred time
+      <select name="preferred_time">
+        {% for t in times %}<option value="{{ t }}" {% if user.profile.preferred_time == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Sports
+      {% for sport in sports %}
+      <span class="check"><input type="checkbox" name="sports" value="{{ sport }}" {% if sport in user.profile.sports | map(attribute='name') | list %}checked{% endif %}> {{ sport }}</span>
+      {% endfor %}
+    </label>
+    <label>Photo URL <input type="url" name="photo_url" maxlength="300" value="{{ user.profile.photo_url }}" placeholder="https://… (Cloudinary URL when configured)"></label>
+    <label>Bio <textarea name="bio" maxlength="500">{{ user.profile.bio }}</textarea></label>
+    <button class="primary">Save profile</button>
+  </form>
+  <p class="muted small">Email: {{ user.email }} · Account created {{ user.created_at.strftime('%Y-%m-%d') }}</p>
+</section>
+{% endblock %}

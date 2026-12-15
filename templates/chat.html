@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% block title %}Chat{% endblock %}
+{% block content %}
+{{ page_header("Chat", "Match group chats and direct messages. Messages refresh automatically.") }}
+<section class="panel">
+  <h2>Your match chats</h2>
+  {% if my_matches %}
+  <ul class="list">
+    {% for m in my_matches %}
+    <li><a href="{{ url_for('chat.chat_match', match_id=m.id) }}">{{ m.title }}</a> <span class="muted">({{ m.date }} {{ m.time }})</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}{{ empty_state("Join a match to unlock its group chat.") }}{% endif %}
+</section>
+{% if match %}
+<section class="panel" id="chat-panel"
+         data-kind="match" data-id="{{ match.id }}"
+         data-send-url="{{ url_for('chat.api_send_match_message', match_id=match.id) }}"
+         data-list-url="{{ url_for('chat.api_match_messages', match_id=match.id) }}">
+  <h2>{{ match.title }}</h2>
+  <div class="chat-log" data-log aria-live="polite">
+    {% for message in messages %}
+    <p><strong>{{ message.sender.profile.name }}:</strong> {{ message.content }}</p>
+    {% endfor %}
+  </div>
+  <p class="notice error" data-error role="alert" hidden></p>
+  <form data-form>
+    <label class="visually-hidden" for="message">Message</label>
+    <input id="message" name="message" maxlength="1000" autocomplete="off" placeholder="Write a message">
+    <button class="primary">Send</button>
+  </form>
+</section>
+{% elif other %}
+<section class="panel" id="chat-panel"
+         data-kind="user" data-id="{{ other.id }}"
+         data-send-url="{{ url_for('chat.api_send_direct_message', user_id=other.id) }}"
+         data-list-url="{{ url_for('chat.api_direct_messages', user_id=other.id) }}">
+  <h2>Chat with {{ other.profile.name }}</h2>
+  <div class="chat-log" data-log aria-live="polite">
+    {% for message in messages %}
+    <p><strong>{{ message.sender.profile.name }}:</strong> {{ message.content }}</p>
+    {% endfor %}
+  </div>
+  <p class="notice error" data-error role="alert" hidden></p>
+  <form data-form>
+    <label class="visually-hidden" for="message">Message</label>
+    <input id="message" name="message" maxlength="1000" autocomplete="off" placeholder="Write a message">
+    <button class="primary">Send</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

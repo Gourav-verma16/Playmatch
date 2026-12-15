@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}Find players, join matches{% endblock %}
+{% block content %}
+{{ page_header("Find players. Join matches. Play more.",
+  "PlayMatch connects sports enthusiasts in your city — discover players by sport, skill and time, and organise a match in minutes.") }}
+<section class="stats">
+  <div class="stat"><strong>{{ players }}</strong><span>players</span></div>
+  <div class="stat"><strong>{{ matches }}</strong><span>open matches</span></div>
+  <div class="stat"><strong>{{ teams }}</strong><span>teams</span></div>
+  <div class="stat"><strong>{{ venues }}</strong><span>venues</span></div>
+</section>
+<section class="panel">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><strong>Create an account</strong> — add your sports, skill level, city and preferred time.</li>
+    <li><strong>Discover players</strong> — see a compatibility score for every player, with the reasons.</li>
+    <li><strong>Join or create a match</strong> — the organiser approves join requests, then chat in the match group.</li>
+  </ol>
+  <p>
+    <a class="button primary" href="{{ url_for('auth.register') }}">Create an account</a>
+    <a class="button" href="{{ url_for('auth.login') }}">Log in</a>
+  </p>
+  <p class="muted small">Seeded demo login: aarav@example.com / Password123 (admin).</p>
+</section>
+<section class="panel">
+  <h2>Sports</h2>
+  <p class="tags">{% for sport in sports %}<span class="tag">{{ sport }}</span>{% endfor %}</p>
+</section>
+{% endblock %}

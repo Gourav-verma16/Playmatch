@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% block title %}Teams{% endblock %}
+{% block content %}
+{{ page_header("Teams", "Create a team, invite players, and manage your roster.") }}
+<section class="panel form-panel">
+  <h2>Create a team</h2>
+  <form method="post" action="{{ url_for('teams.create_team_post') }}">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <label>Team name <input type="text" name="name" required maxlength="100"></label>
+    <label>Sport
+      <select name="sport">
+        {% for sport in sports %}<option value="{{ sport }}">{{ sport }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>City <input type="text" name="city" required maxlength="80"></label>
+    <label>Description <textarea name="description" maxlength="500"></textarea></label>
+    <button class="primary">Create team</button>
+  </form>
+</section>
+<section class="panel">
+  <h2>All teams</h2>
+  {% if teams %}
+  <div class="grid">
+    {% for t in teams %}
+    <article class="card"><div class="card-body">
+      <h3><a href="{{ url_for('teams.team_detail', team_id=t.id) }}">{{ t.name }}</a></h3>
+      <p class="muted">{{ t.sport }} · {{ t.city }} · {{ t.members | length }} member{{ 's' if t.members | length != 1 else '' }}</p>
+      <p class="muted">{{ t.description }}</p>
+    </div></article>
+    {% endfor %}
+  </div>
+  {% else %}{{ empty_state("No teams yet. Create the first one above.") }}{% endif %}
+</section>
+{% if team is defined and team %}
+<section class="panel">
+  <h2>{{ team.name }} — members</h2>
+  <ul class="list">
+    {% for m in team.members %}
+    <li>{{ m.user.profile.name }} — {{ m.role }}
+      {% if team.captain_id == current_user_obj.id and m.role != 'captain' %}
+      <form method="post" action="{{ url_for('teams.remove_member', team_id=team.id, member_id=m.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+        <button class="small danger">Remove</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% if not member %}
+  <form method="post" action="{{ url_for('teams.join_team_post', team_id=team.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <button class="primary">Join this team</button>
+  </form>
+  {% endif %}
+  {% if team.captain_id == current_user_obj.id %}
+  <h3>Invite a player</h3>
+  <form method="post" action="{{ url_for('teams.invite_post', team_id=team.id) }}" class="form-panel">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <label>Player
+      <select name="user_id">
+        {% for u in others %}<option value="{{ u.id }}">{{ u.profile.name }} ({{ u.profile.city }})</option>{% endfor %}
+      </select>
+    </label>
+    <button class="primary">Send invitation</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

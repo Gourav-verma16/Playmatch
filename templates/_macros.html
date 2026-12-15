@@ -1,0 +1,35 @@
+{% macro page_header(title, lead) %}
+<header class="page-header">
+  <h1>{{ title }}</h1>
+  <p>{{ lead }}</p>
+</header>
+{% endmacro %}
+
+{% macro empty_state(text) %}
+<p class="empty">{{ text }}</p>
+{% endmacro %}
+
+{% macro player_card(item) %}
+{% set profile = item[2].profile %}
+<article class="card player-card">
+  <div class="avatar">{{ profile.name[:1] }}</div>
+  <div class="card-body">
+    <h3><a href="{{ url_for('players.player_detail', user_id=item[2].id) }}">{{ profile.name }}</a></h3>
+    <p class="muted">{{ profile.city }} · {{ profile.skill_level }} · {{ profile.preferred_time }}</p>
+    <p class="tags">{% for sport in profile.sports %}<span class="tag">{{ sport.name }}</span>{% endfor %}</p>
+    <p class="score">Compatibility {{ item[0] }}%</p>
+    {% if item[1] %}<p class="muted small">{{ item[1] | join(', ') }}</p>{% endif %}
+  </div>
+</article>
+{% endmacro %}
+
+{% macro match_card(match) %}
+<article class="card">
+  <div class="card-body">
+    <h3><a href="{{ url_for('matches.match_detail', match_id=match.id) }}">{{ match.title }}</a></h3>
+    <p class="muted">{{ match.sport }} · {{ match.city }} · {{ match.date }} {{ match.time }}</p>
+    <p class="muted">{{ match.venue_name }} · up to {{ match.max_players }} players · {{ match.skill_required }}</p>
+    <p><span class="tag status-{{ match.status }}">{{ match.status }}</span></p>
+  </div>
+</article>
+{% endmacro %}

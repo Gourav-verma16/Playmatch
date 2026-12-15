@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+{{ page_header("Notifications", "Invitations, join requests and messages.") }}
+<section class="panel">
+  <form method="post" action="{{ url_for('main.notifications_read') }}">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <button>Mark all as read</button>
+  </form>
+  {% if notifications %}
+  <ul class="list">
+    {% for note in notifications %}
+    <li class="{{ 'unread' if not note.is_read else '' }}">
+      <strong>{{ note.title }}</strong> — {{ note.body }}
+      <span class="muted small">{{ note.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}{{ empty_state("No notifications yet.") }}{% endif %}
+</section>
+{% endblock %}

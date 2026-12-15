@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+{{ page_header("Log in", "Welcome back to PlayMatch.") }}
+<section class="panel form-panel">
+  <form method="post" action="{{ url_for('auth.login_post') }}">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <label>Email <input type="email" name="email" required autocomplete="email"></label>
+    <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="primary">Log in</button>
+  </form>
+  <p>No account yet? <a href="{{ url_for('auth.register') }}">Sign up</a>.</p>
+  <p><a href="{{ url_for('auth.forgot_password') }}">Forgot your password?</a></p>
+</section>
+{% if forgot %}
+<section class="panel form-panel">
+  <h2>Reset your password</h2>
+  <p class="muted">No email is sent: enter your email and a new password to reset it directly.</p>
+  <form method="post" action="{{ url_for('auth.forgot_password_post') }}">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <label>Email <input type="email" name="email" required></label>
+    <label>New password <input type="password" name="new_password" required minlength="8"></label>
+    <button class="primary">Reset password</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% block title %}{{ match.title }}{% endblock %}
+{% block content %}
+{{ page_header(match.title, match.description or "No description.") }}
+<section class="panel">
+  <dl class="facts">
+    <div><dt>Sport</dt><dd>{{ match.sport }}</dd></div>
+    <div><dt>Where</dt><dd>{{ match.venue_name }} — {{ match.city }}</dd></div>
+    <div><dt>When</dt><dd>{{ match.date }} at {{ match.time }}</dd></div>
+    <div><dt>Skill</dt><dd>{{ match.skill_required }}</dd></div>
+    <div><dt>Players</dt><dd>{{ approved }} / {{ match.max_players }} approved</dd></div>
+    <div><dt>Status</dt><dd>{{ match.status }}</dd></div>
+    <div><dt>Organiser</dt><dd>{{ match.organiser.profile.name }}</dd></div>
+  </dl>
+  {% if match.status == 'open' %}
+    {% if mine and mine.status == 'approved' %}
+    <p><a class="button primary" href="{{ url_for('chat.chat_match', match_id=match.id) }}">Open match chat</a></p>
+    {% elif mine and mine.status == 'pending' %}
+    <p class="muted">Your join request is waiting for the organiser.</p>
+    {% else %}
+    <form method="post" action="{{ url_for('matches.join_match_post', match_id=match.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+      <button class="primary">Request to join</button>
+    </form>
+    {% endif %}
+  {% endif %}
+  {% if match.organiser_id == me.id and match.status == 'open' %}
+  <p>
+    <a class="button" href="{{ url_for('matches.edit_match_page', match_id=match.id) }}">Edit match</a>
+  </p>
+  <form method="post" action="{{ url_for('matches.cancel_match_post', match_id=match.id) }}" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <button class="danger">Cancel match</button>
+  </form>
+  {% endif %}
+</section>
+<section class="panel">
+  <h2>Participants</h2>
+  {% if match.participants %}
+  <ul class="list">
+    {% for p in match.participants %}
+    <li>
+      {{ p.user.profile.name }} — {{ p.status }}
+      {% if match.organiser_id == me.id and p.status == 'pending' %}
+      <form method="post" action="{{ url_for('matches.approve_participant', match_id=match.id, participant_id=p.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+        <button class="primary small">Approve</button>
+      </form>
+      <form method="post" action="{{ url_for('matches.reject_participant', match_id=match.id, participant_id=p.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+        <button class="small">Decline</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}{{ empty_state("No participants yet.") }}{% endif %}
+</section>
+{% if match.organiser_id == me.id %}
+<section class="panel">
+  <h2>Invite a player</h2>
+  <form method="post" action="{{ url_for('matches.invite_to_match', match_id=match.id) }}" class="form-panel">
+    <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+    <label>Player user ID <input type="number" name="user_id" min="1" required placeholder="e.g. 2"></label>
+    <button class="primary">Send invitation</button>
+  </form>
+  <p class="muted small">Find player IDs on their profile pages in Discover.</p>
+</section>
+{% endif %}
+{% endblock %}

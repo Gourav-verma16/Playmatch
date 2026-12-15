@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, match_card, empty_state %}
+{% block title %}Matches{% endblock %}
+{% block content %}
+{{ page_header("Matches", "Open matches near you. Join one — the organiser approves your request.") }}
+<section class="panel">
+  <form method="get" action="{{ url_for('matches.matches_list') }}" class="filters">
+    <label>Sport
+      <select name="sport">
+        <option value="">Any sport</option>
+        {% for sport in sports %}<option value="{{ sport }}" {% if sport == request.args.get('sport') %}selected{% endif %}>{{ sport }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>City <input type="text" name="city" value="{{ city }}" placeholder="Mumbai"></label>
+    <button class="primary">Filter</button>
+  </form>
+  <p><a class="button primary" href="{{ url_for('matches.create_match_page') }}">Create a match</a></p>
+</section>
+<section class="panel">
+  {% if matches %}
+  <div class="grid">{% for match in matches %}{{ match_card(match) }}{% endfor %}</div>
+  {% else %}{{ empty_state("No open matches match those filters.") }}{% endif %}
+</section>
+{% endblock %}

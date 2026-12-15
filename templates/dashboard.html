@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, player_card, match_card, empty_state %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{{ page_header("Good to see you, " ~ user.profile.name ~ ".", "Your matches, recommendations and invitations in one place.") }}
+<section class="stats">
+  <div class="stat"><strong>{{ stats.upcoming }}</strong><span>upcoming matches</span></div>
+  <div class="stat"><strong>{{ stats.connections }}</strong><span>connections</span></div>
+  <div class="stat"><strong>{{ stats.matches_played }}</strong><span>matches joined</span></div>
+  <div class="stat"><strong>{{ stats.teams }}</strong><span>teams</span></div>
+</section>
+<section class="panel">
+  <h2>Upcoming matches</h2>
+  {% if upcoming %}
+  <div class="grid">{% for match in upcoming %}{{ match_card(match) }}{% endfor %}</div>
+  {% else %}{{ empty_state("No upcoming matches yet. Find one on the Matches page.") }}{% endif %}
+  <p><a class="button primary" href="{{ url_for('matches.matches_list') }}">Find a match</a>
+     <a class="button" href="{{ url_for('matches.create_match_page') }}">Create a match</a></p>
+</section>
+<section class="panel">
+  <h2>Recommended players</h2>
+  {% if recommended %}
+  <div class="grid">{% for item in recommended %}{{ player_card(item) }}{% endfor %}</div>
+  {% else %}{{ empty_state("No recommendations yet — complete your profile in Settings.") }}{% endif %}
+  <p><a class="button" href="{{ url_for('players.discover') }}">Discover all players</a></p>
+</section>
+<section class="panel">
+  <h2>Invitations</h2>
+  {% if invitations %}
+  <ul class="list">
+    {% for inv in invitations %}
+    <li>
+      {{ inv.from_user.profile.name }} invited you to
+      {{ inv.team.name if inv.team else inv.match.title }}
+      <form method="post" action="{{ url_for('teams.accept_invitation_post', invitation_id=inv.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+        <button class="primary small">Accept</button>
+      </form>
+      <form method="post" action="{{ url_for('teams.decline_invitation_post', invitation_id=inv.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+        <button class="small">Decline</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}{{ empty_state("No pending invitations.") }}{% endif %}
+</section>
+{% endblock %}

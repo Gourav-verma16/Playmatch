@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_macros.html" import page_header, empty_state %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+{{ page_header("Admin dashboard", "Users, matches, reports and platform totals.") }}
+<section class="stats">
+  <div class="stat"><strong>{{ stats.users }}</strong><span>users</span></div>
+  <div class="stat"><strong>{{ stats.matches }}</strong><span>matches</span></div>
+  <div class="stat"><strong>{{ stats.open_reports }}</strong><span>open reports</span></div>
+  <div class="stat"><strong>{{ stats.blocked }}</strong><span>blocked accounts</span></div>
+</section>
+<section class="panel">
+  <h2>Open reports</h2>
+  {% if reports %}
+  <ul class="list">
+    {% for report in reports %}
+    <li>
+      <strong>{{ report.reporter.profile.name }}</strong> reported
+      {{ report.target_user.profile.name if report.target_user else 'a match' }}:
+      {{ report.reason }}
+      <form method="post" action="{{ url_for('admin.resolve_report', report_id=report.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+        <button class="primary small">Mark reviewed</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}{{ empty_state("No open reports.") }}{% endif %}
+</section>
+<section class="panel">
+  <h2>Users</h2>
+  <table class="table">
+    <thead><tr><th>Name</th><th>Email</th><th>City</th><th>Admin</th><th>Blocked</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.profile.name }}</td><td>{{ u.email }}</td><td>{{ u.profile.city }}</td>
+      <td>{{ 'Yes' if u.is_admin else 'No' }}</td><td>{{ 'Yes' if u.is_blocked else 'No' }}</td>
+      <td>
+        {% if u.is_blocked %}
+        <form method="post" action="{{ url_for('admin.unblock_user', user_id=u.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+          <button class="small">Unblock</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('admin.block_user', user_id=u.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+          <button class="small danger">Block</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('admin.remove_user', user_id=u.id) }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+          <button class="small danger">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+<section class="panel">
+  <h2>Matches</h2>
+  <ul class="list">
+    {% for m in matches %}
+    <li>{{ m.title }} — {{ m.sport }}, {{ m.city }}, {{ m.date }} — {{ m.status }}
+      {% if m.status == 'open' %}
+      <form method="post" action="{{ url_for('admin.cancel_match_admin', match_id=m.id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ session['csrf_token'] }}">
+        <button class="small danger">Cancel</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
